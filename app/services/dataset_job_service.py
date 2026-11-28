@@ -66,7 +66,7 @@ def resolve_job_links(title: str, company: str, location: str = "Remote", direct
 
     bdjobs_url = ""
     if any(bd in loc_clean.lower() for bd in ["bangladesh", "dhaka", "chittagong"]):
-        bdjobs_url = f"https://jobs.bdjobs.com/jobsearch.asp?txtsearch={urllib.parse.quote(title_clean)}"
+        bdjobs_url = f"https://bdjobs.com/h/jobs/?txtsearch={urllib.parse.quote(title_clean)}"
 
     return {
         "primary_apply_link": primary_link,
@@ -197,7 +197,7 @@ def _load_benchmark_dataset_jobs():
             "official_career_url": "https://www.nascenia.com/career/",
             "linkedin_apply_link": "https://www.linkedin.com/jobs/search/?keywords=Android%20Flutter%20Developer%20Nascenia&location=Dhaka%2C%20Bangladesh",
             "google_jobs_link": "https://www.google.com/search?q=Android+Flutter+Developer+Nascenia+jobs&ibp=htl;jobs",
-            "bdjobs_link": "https://jobs.bdjobs.com/jobsearch.asp?txtsearch=Android+Flutter",
+            "bdjobs_link": "https://bdjobs.com/h/jobs/?txtsearch=Android+Flutter",
             "job_skills": ["Android", "Flutter", "Kotlin", "Dart", "Jetpack Compose", "REST API", "MVVM"],
             "source": "Dataset (Curated)",
             "source_type": "dataset",
@@ -214,7 +214,7 @@ def _load_benchmark_dataset_jobs():
             "official_career_url": "https://brainstation-23.com/career/",
             "linkedin_apply_link": "https://www.linkedin.com/jobs/search/?keywords=Flutter%20Developer%20Brain%20Station%2023&location=Dhaka%2C%20Bangladesh",
             "google_jobs_link": "https://www.google.com/search?q=Flutter+Developer+Brain+Station+23+jobs&ibp=htl;jobs",
-            "bdjobs_link": "https://jobs.bdjobs.com/jobsearch.asp?txtsearch=Flutter+Developer",
+            "bdjobs_link": "https://bdjobs.com/h/jobs/?txtsearch=Flutter+Developer",
             "job_skills": ["Flutter", "Dart", "Android", "Bloc", "REST API", "Git", "Clean Architecture"],
             "source": "Dataset (Curated)",
             "source_type": "dataset",
@@ -231,7 +231,7 @@ def _load_benchmark_dataset_jobs():
             "official_career_url": "https://therapbd.com/careers/",
             "linkedin_apply_link": "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20Therap%20BD&location=Dhaka%2C%20Bangladesh",
             "google_jobs_link": "https://www.google.com/search?q=Software+Engineer+Therap+BD+jobs&ibp=htl;jobs",
-            "bdjobs_link": "https://jobs.bdjobs.com/jobsearch.asp?txtsearch=Software+Engineer",
+            "bdjobs_link": "https://bdjobs.com/h/jobs/?txtsearch=Software+Engineer",
             "job_skills": ["Java", "Kotlin", "Android", "REST API", "SQL", "Git"],
             "source": "Dataset (Curated)",
             "source_type": "dataset",

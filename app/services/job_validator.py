@@ -64,6 +64,18 @@ def normalize_apply_url(url: str, default_domain: str = "") -> str:
         elif re.match(r"^[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)+(/.*)?$", u):
             u = "https://" + u
 
+    # Modernize BDJobs URLs from legacy IIS ASP endpoints (which return 404) to active live portal
+    if "bdjobs.com" in u_lower:
+        m_jid = re.search(r"[?&]id=(\d+)", u, re.IGNORECASE) or re.search(r"/(?:details|jobdetails)/(\d+)", u, re.IGNORECASE)
+        if m_jid:
+            return f"https://bdjobs.com/h/details/{m_jid.group(1)}"
+        m_search = re.search(r"[?&](?:txtsearch|keyword|q)=([^&]+)", u, re.IGNORECASE)
+        if m_search:
+            kw = m_search.group(1)
+            return f"https://bdjobs.com/h/jobs/?txtsearch={kw}"
+        if "jobs.bdjobs.com" in u_lower:
+            return "https://bdjobs.com/h/jobs/"
+
     try:
         parsed = urllib.parse.urlparse(u)
         if parsed.scheme in ("http", "https") and parsed.netloc:

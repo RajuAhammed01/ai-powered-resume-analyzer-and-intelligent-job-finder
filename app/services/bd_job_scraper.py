@@ -81,7 +81,7 @@ def scrape_bdjobs(role: str = "", limit: int = 25) -> list[dict]:
 
                 desc = sanitize_text(clean_html(item.get("jobDescription") or item.get("jobContext") or item.get("eduRec") or ""))
                 tags = extract_skills(f"{title} {desc}")
-                apply_url = f"https://jobs.bdjobs.com/jobdetails.asp?id={jid}"
+                apply_url = f"https://bdjobs.com/h/details/{jid}"
 
                 job_entry = {
                     "job_title": title,

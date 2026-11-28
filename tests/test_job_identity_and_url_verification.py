@@ -66,6 +66,12 @@ def test_advanced_url_normalization_and_entity_decoding():
         assert normalize_apply_url(inv) == "", f"Expected empty string for invalid URL: {inv}"
         assert not is_valid_apply_url(inv), f"Expected False for invalid URL: {inv}"
 
+    # 6. BDJobs modern URL migration (fixes IIS 404 error)
+    assert normalize_apply_url("https://jobs.bdjobs.com/jobdetails.asp?id=1550611") == "https://bdjobs.com/h/details/1550611"
+    assert normalize_apply_url("https://jobs.bdjobs.com/jobdetails.asp?id=1550611&fcatId=8&ln=1") == "https://bdjobs.com/h/details/1550611"
+    assert normalize_apply_url("https://jobs.bdjobs.com/jobsearch.asp?txtsearch=Software+Engineer") == "https://bdjobs.com/h/jobs/?txtsearch=Software+Engineer"
+    assert normalize_apply_url("https://jobs.bdjobs.com") == "https://bdjobs.com/h/jobs/"
+
 
 def test_verify_job_id():
     """
