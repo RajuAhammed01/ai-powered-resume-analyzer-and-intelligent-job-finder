@@ -8,6 +8,9 @@ from app.models import JobPreference
 
 preferences_bp = Blueprint("preferences", __name__)
 
+VALID_EXPERIENCE_LEVELS = {"entry level", "entry level (0-1 years)", "mid level", "senior level", "executive"}
+VALID_JOB_TYPES = {"full-time", "part-time", "contract", "internship", "remote"}
+
 
 @preferences_bp.route("/preferences", methods=["GET", "POST"])
 @login_required
@@ -31,27 +34,58 @@ def preferences():
             pref.job_type = "Full-time"
             pref.preferred_skills = json.dumps(["Python", "TensorFlow", "scikit-learn", "SQL"])
             db.session.commit()
+
+            from app.routes.main import USER_DASHBOARD_CACHE
+            from app.routes.jobs import USER_JOBS_CACHE
+            USER_DASHBOARD_CACHE.pop(current_user.id, None)
+            USER_JOBS_CACHE.pop(current_user.id, None)
+
             flash("Preferences reset to default.")
             return redirect(url_for("preferences.preferences"))
 
-        pref.target_role = request.form.get("target_role", "Machine Learning Engineer, Data Scientist").strip()
-        pref.location_preference = request.form.get("location_preference", "Any Location")
-        pref.location = request.form.get("location", "Remote").strip()
-        pref.country = request.form.get("country", pref.country or "All").strip()
-        pref.experience_level = request.form.get("experience_level", "Entry Level (0-1 years)")
-        pref.expected_salary = request.form.get("expected_salary", "Any")
-        pref.job_type = request.form.get("job_type", "Full-time")
+        target_role = request.form.get("target_role", "").strip()
+        location = request.form.get("location", "").strip()
+        country = request.form.get("country", pref.country or "All").strip()
+        experience_level = request.form.get("experience_level", pref.experience_level or "Entry Level (0-1 years)").strip()
+        job_type = request.form.get("job_type", pref.job_type or "Full-time").strip()
+
+        if len(target_role) > 200:
+            flash("Target role is too long.")
+            return redirect(url_for("preferences.preferences"))
+        if len(location) > 100:
+            flash("Location is too long.")
+            return redirect(url_for("preferences.preferences"))
+        if len(country) > 100:
+            flash("Country is too long.")
+            return redirect(url_for("preferences.preferences"))
+        if experience_level.lower() not in VALID_EXPERIENCE_LEVELS:
+            flash("Please select a valid experience level.")
+            return redirect(url_for("preferences.preferences"))
+        if job_type.lower() not in VALID_JOB_TYPES:
+            flash("Please select a valid job type.")
+            return redirect(url_for("preferences.preferences"))
+
+        pref.target_role = target_role or "Machine Learning Engineer, Data Scientist"
+        pref.location_preference = request.form.get("location_preference", "Any Location").strip()
+        pref.location = location or "Remote"
+        pref.country = country or "All"
+        pref.experience_level = experience_level
+        pref.expected_salary = request.form.get("expected_salary", "Any").strip()
+        pref.job_type = job_type
 
         skills_raw = request.form.get("preferred_skills", "")
-        if skills_raw and skills_raw.strip():
-            skills_list = [s.strip() for s in skills_raw.split(",") if s.strip()]
-            pref.preferred_skills = json.dumps(skills_list)
+        if skills_raw.strip():
+            skills_list = []
+            for skill in skills_raw.split(","):
+                clean_skill = " ".join(skill.strip().split())
+                if clean_skill and clean_skill not in skills_list:
+                    skills_list.append(clean_skill)
+            pref.preferred_skills = json.dumps(skills_list[:50])
         else:
             pref.preferred_skills = "[]"
 
         db.session.commit()
 
-        # Invalidate cached jobs and dashboard to compute fresh matches with updated preferences
         from app.routes.main import USER_DASHBOARD_CACHE
         from app.routes.jobs import USER_JOBS_CACHE
         USER_DASHBOARD_CACHE.pop(current_user.id, None)
