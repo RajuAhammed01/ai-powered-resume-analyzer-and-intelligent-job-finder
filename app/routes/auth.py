@@ -99,13 +99,11 @@ def login():
             if u.id not in [c.id for c in candidates]:
                 candidates.append(u)
 
-        # Verify password against candidates
+        # Verify the exact submitted password. Whitespace can be intentional and
+        # must not be silently removed when checking credentials.
         authenticated_user = None
         for candidate in candidates:
             if candidate.check_password(password):
-                authenticated_user = candidate
-                break
-            elif password != password.strip() and candidate.check_password(password.strip()):
                 authenticated_user = candidate
                 break
 
@@ -117,7 +115,7 @@ def login():
                 user=authenticated_user,
                 failure_reason="",
             )
-            login_user(authenticated_user, remember=True)
+            login_user(authenticated_user, remember=remember)
             from flask import session
             session.permanent = True
 
